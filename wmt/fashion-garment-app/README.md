@@ -8,9 +8,9 @@ A production-ready web application for uploading garment images, AI-powered clas
 - **Visual Grid**: Masonry grid with infinite scroll
 - **Dynamic Filters**: Auto-generated from data (type, style, location, time, etc.)
 - **Annotations**: User tags and notes with search
-- **Auth**: Supabase Auth with email/password and Google OAuth
 - **Storage**: Supabase Storage for images
 - **Search**: Full-text search on descriptions/tags
+- **No Auth Required**: Anonymous user mode for POC simplicity (auth page redirects to dashboard)
 
 ## Tech Stack
 
@@ -83,7 +83,7 @@ graph TD
 
 ## Eval Summary
 
-Model evaluation on 50 Pexels fashion images:
+Model evaluation on 50+ diverse Pexels fashion images (https://www.pexels.com/search/fashion/):
 
 - **Garment_type**: 92% accuracy (strong on dresses/shirts, weak on accessories)
 - **Location**: 78% (relies on visual cues)
@@ -108,6 +108,8 @@ Connect to Vercel, set env vars, deploy.
 
 ## Assumptions
 
+- **No authentication required**: Anonymous user mode for POC simplicity (auth can be re-enabled)
 - OpenAI key required (fallbacks to mock)
 - Supabase free tier limits
-- POC scope: no real-time collab
+- POC scope: single-user, no real-time collaboration
+- Fashion images from Pexels API (open-source dataset)

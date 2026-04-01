@@ -22,6 +22,13 @@ export default function ImageGrid() {
   const fetchImages = async () => {
     const res = await fetch(`/api/search?offset=${offset}&limit=20`)
     const data = await res.json()
+
+    if (!Array.isArray(data)) {
+      console.error('Expected image data array, got:', data)
+      setHasMore(false)
+      return
+    }
+
     setImages(prev => [...prev, ...data])
     setOffset(prev => prev + 20)
     if (data.length < 20) setHasMore(false)

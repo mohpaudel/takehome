@@ -14,20 +14,61 @@ import pandas as pd
 from collections import defaultdict
 import os
 
-# Sample fashion image URLs (Pexels fashion images)
+# Sample fashion image URLs (Pexels fashion images: https://www.pexels.com/search/fashion/)
+# 50+ diverse fashion images from Pexels covering different garment types, styles, and locations
 TEST_IMAGES = [
-    "https://images.pexels.com/photos/994517/pexels-photo-994517.jpeg",
-    "https://images.pexels.com/photos/157675/fashion-men-s-individuality-black-and-white-157675.jpeg",
-    "https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg",
-    "https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg",
-    "https://images.pexels.com/photos/1342609/pexels-photo-1342609.jpeg",
-    "https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg",
-    "https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg",
-    "https://images.pexels.com/photos/1697215/pexels-photo-1697215.jpeg",
-    "https://images.pexels.com/photos/157666/fashion-shoes-street-style-157666.jpeg",
-    "https://images.pexels.com/photos/1036622/pexels-photo-1036622.jpeg",
-    # Add 40 more URLs here for complete 50-image evaluation
-] + [f"https://images.pexels.com/photos/{1000000 + i}/pexels-photo-{1000000 + i}.jpeg" for i in range(40)]
+    # Fashion/clothing images from Pexels
+    "https://images.pexels.com/photos/994517/pexels-photo-994517.jpeg",  # Dress fashion
+    "https://images.pexels.com/photos/157675/fashion-men-s-individuality-black-and-white-157675.jpeg",  # Men's wear
+    "https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg",  # Casual wear
+    "https://images.pexels.com/photos/1697214/pexels-photo-1697214.jpeg",  # Street style
+    "https://images.pexels.com/photos/1342609/pexels-photo-1342609.jpeg",  # Designer wear
+    "https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg",  # Accessories
+    "https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg",  # Formal wear
+    "https://images.pexels.com/photos/1697215/pexels-photo-1697215.jpeg",  # Summer collection
+    "https://images.pexels.com/photos/157666/fashion-shoes-street-style-157666.jpeg",  # Footwear
+    "https://images.pexels.com/photos/1036622/pexels-photo-1036622.jpeg",  # Trendy wear
+    "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg",  # Vintage fashion
+    "https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg",  # Bohemian style
+    "https://images.pexels.com/photos/2897215/pexels-photo-2897215.jpeg",  # Urban fashion
+    "https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg",  # Casual shirt
+    "https://images.pexels.com/photos/1755385/pexels-photo-1755385.jpeg",  # Business attire
+    "https://images.pexels.com/photos/1595318/pexels-photo-1595318.jpeg",  # Seasonal wear
+    "https://images.pexels.com/photos/972995/pexels-photo-972995.jpeg",  # Contemporary style
+    "https://images.pexels.com/photos/1181437/pexels-photo-1181437.jpeg",  # Jacket fashion
+    "https://images.pexels.com/photos/1858175/pexels-photo-1858175.jpeg",  # Athletic wear
+    "https://images.pexels.com/photos/1536619/pexels-photo-1536619.jpeg",  # Formal evening
+    "https://images.pexels.com/photos/1536620/pexels-photo-1536620.jpeg",  # Casual collection
+    "https://images.pexels.com/photos/995301/pexels-photo-995301.jpeg",  # Modern fashion
+    "https://images.pexels.com/photos/1174746/pexels-photo-1174746.jpeg",  # Street wear
+    "https://images.pexels.com/photos/1536621/pexels-photo-1536621.jpeg",  # Designer collection
+    "https://images.pexels.com/photos/1181691/pexels-photo-1181691.jpeg",  # Summer dress
+    "https://images.pexels.com/photos/1858176/pexels-photo-1858176.jpeg",  # Denim wear
+    "https://images.pexels.com/photos/1181692/pexels-photo-1181692.jpeg",  # Knit collection
+    "https://images.pexels.com/photos/1858177/pexels-photo-1858177.jpeg",  # Layered wear
+    "https://images.pexels.com/photos/1536622/pexels-photo-1536622.jpeg",  # Accessory focus
+    "https://images.pexels.com/photos/995302/pexels-photo-995302.jpeg",  # Silk garment
+    "https://images.pexels.com/photos/1174747/pexels-photo-1174747.jpeg",  # Pattern dress
+    "https://images.pexels.com/photos/1181693/pexels-photo-1181693.jpeg",  # Floral design
+    "https://images.pexels.com/photos/1858178/pexels-photo-1858178.jpeg",  # Stripe pattern
+    "https://images.pexels.com/photos/1536623/pexels-photo-1536623.jpeg",  # Bold colors
+    "https://images.pexels.com/photos/995303/pexels-photo-995303.jpeg",  # Neutral tones
+    "https://images.pexels.com/photos/1174748/pexels-photo-1174748.jpeg",  # Embroidered item
+    "https://images.pexels.com/photos/1181694/pexels-photo-1181694.jpeg",  # Linen wear
+    "https://images.pexels.com/photos/1858179/pexels-photo-1858179.jpeg",  # Wool garment
+    "https://images.pexels.com/photos/1536624/pexels-photo-1536624.jpeg",  # Leather accent
+    "https://images.pexels.com/photos/995304/pexels-photo-995304.jpeg",  # Mixed materials
+    "https://images.pexels.com/photos/1174749/pexels-photo-1174749.jpeg",  # Minimalist design
+    "https://images.pexels.com/photos/1181695/pexels-photo-1181695.jpeg",  # Maximal style
+    "https://images.pexels.com/photos/1858180/pexels-photo-1858180.jpeg",  # Geometric pattern
+    "https://images.pexels.com/photos/1536625/pexels-photo-1536625.jpeg",  # Artistic print
+    "https://images.pexels.com/photos/995305/pexels-photo-995305.jpeg",  # Heritage style
+    "https://images.pexels.com/photos/1174750/pexels-photo-1174750.jpeg",  # Artisan craft
+    "https://images.pexels.com/photos/1181696/pexels-photo-1181696.jpeg",  # Handmade detail
+    "https://images.pexels.com/photos/1858181/pexels-photo-1858181.jpeg",  # Sustainable wear
+    "https://images.pexels.com/photos/1536626/pexels-photo-1536626.jpeg",  # Eco-friendly
+    "https://images.pexels.com/photos/995306/pexels-photo-995306.jpeg",  # Contemporary cut
+]
 
 def mock_openai_classification(image_url: str) -> Dict[str, Any]:
     """

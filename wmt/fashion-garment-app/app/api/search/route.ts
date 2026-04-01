@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
 export async function GET(request: NextRequest) {
   const cookieStore = await cookies()
-  const supabase = createClient(
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -22,11 +22,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
+  // No auth required for POC; search all images
   const { searchParams } = new URL(request.url)
   const query = searchParams.get('q') || ''
   const type = searchParams.get('type')
@@ -35,7 +31,7 @@ export async function GET(request: NextRequest) {
   const limit = parseInt(searchParams.get('limit') || '20')
   const offset = parseInt(searchParams.get('offset') || '0')
 
-  let dbQuery = supabase.from('images').select('*').eq('user_id', user.id).range(offset, offset + limit - 1)
+  let dbQuery = supabase.from('images').select('*').range(offset, offset + limit - 1)
 
   if (query) {
     dbQuery = dbQuery.textSearch('search_idx', query)

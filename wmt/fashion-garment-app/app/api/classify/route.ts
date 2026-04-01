@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
-import { createClient } from '@supabase/supabase-js'
+import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { parseClassification } from '@/lib/classification'
 
@@ -10,7 +10,7 @@ const openai = new OpenAI({
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
-  const supabase = createClient(
+  const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -28,10 +28,8 @@ export async function POST(request: NextRequest) {
     }
   )
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Use anonymous user for POC (no auth required)
+  const userId = 'anonymous-user'
 
   const formData = await request.formData()
   const file = formData.get('image') as File
@@ -75,7 +73,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid classification data' }, { status: 500 })
   }
 
-  const { data: uploadData, error: uploadError } = await supabase.storage.from('images').upload(`${user.id}/${Date.now()}-${file.name}`, file)
+  const { data: uploadData, error: uploadError } = await supabase.storage.from('images').upload(`${userId}/${Date.now()}-${file.name}`, file)
   if (uploadError || !uploadData?.path) {
     return NextResponse.json({ error: uploadError?.message ?? 'Upload failure' }, { status: 500 })
   }
@@ -83,7 +81,7 @@ export async function POST(request: NextRequest) {
   const fileUrl = supabase.storage.from('images').getPublicUrl(uploadData.path).data.publicUrl
 
   const { data: imageData, error: dbError } = await supabase.from('images').insert({
-    user_id: user.id,
+    user_id: userId,
     file_url: fileUrl,
     ai_description: classification.description,
     ai_metadata: classification.metadata,
